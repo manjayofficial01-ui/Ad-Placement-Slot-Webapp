@@ -6,12 +6,12 @@
 #connectionBanner{margin:0;padding:14px 22px;background:#fff2d8;line-height:1.7;border-bottom:1px solid #dfc583}#connectionBanner.ready{background:#e3f2ec;border-color:#badace}.jev-panel input[type=password]{width:100%;margin:8px 0}.jev-panel textarea{height:85px}.jev-status{white-space:pre-wrap;line-height:1.6;font-size:12px;margin-top:10px}.result-text{height:270px;font:13px/1.9 ui-monospace,monospace}.page-result{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.page-result pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.9 system-ui,sans-serif}body.busy .board,body.busy .handle{pointer-events:none}@media print{#connectionBanner,.jev-panel,.results-panel{display:none!important}}
 </style></head>
 
-<header><div><h1>Newspaper Ad Planner</h1><div class="subtitle">8 columns × 48 cm (exceptional 50 cm for single-page ads) · 1 column = 4 cm · 384–400 CC per page</div></div><div class="subtitle">Free manual order · Floating inventory · Automatic pairing</div></header>
+<header><div><h1>Newspaper Ad Planner</h1><div class="subtitle" id="headerSubtitle">8 columns × 48 cm (exceptional 50 cm for single-page ads) · 1 column = 4 cm · 384–400 CC per page</div></div><div class="subtitle">Free manual order · Floating inventory · Automatic pairing</div></header>
 <div id="connectionBanner" role="status">Checking local-server connection…</div><div class="shell"><aside>
-<section class="panel"><h2>1. Daily advertisement list</h2><textarea id="input" aria-label="Daily ad list" placeholder="Agency 5x15 Advertiser — one per line"></textarea><p class="help">Whole columns 1–8 and whole centimetres 1–48 (exceptional 50 cm height for single-page ads). Accepts x, X or × and numbered lists. Groups by column width without changing input order within each group.</p>
+<section class="panel"><h2>1. Daily advertisement list</h2><textarea id="input" aria-label="Daily ad list" placeholder="Agency 5x15 Advertiser — one per line"></textarea><p class="help" id="inputHeightHelp">Whole columns 1–8 and whole centimetres 1–48 (exceptional 50 cm height for single-page ads). Accepts x, X or × and numbered lists. Groups by column width without changing input order within each group.</p>
 <div class="row" style="margin: 8px 0;"><label class="muted" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><input type="checkbox" id="placeByPageTag"> Place ads at page numbers from (Pg n) tags</label></div><div class="row"><button id="append" class="primary">Add list (keep layout)</button><button id="load">Replace all…</button><button id="placeTaggedDirectly" title="Immediately place all unplaced tagged ads from inventory onto their respective pages">Place tagged ads directly</button><button id="removeAllLists">Remove all lists</button></div><div id="errors" class="errors hide"></div></section>
-<section class="panel"><h2>Add new advertisements anytime</h2><textarea id="extraInput" aria-label="Additional advertisements" placeholder="Agency 5x15 Advertiser — one per line"></textarea><button id="appendExtra" class="primary">Add new ads (keep layout)</button><p class="help">Additions preserve existing positions. Delete item removes one advertisement entirely; Can Place only moves it back to inventory. Both support Undo.</p></section><section class="panel"><h2>2. Pages & publication</h2><div class="row"><label>Total pages <input id="pageCount" type="number" min="1" max="64"></label><button id="applyPages">Apply</button></div><p class="help">Select pages allowed to carry advertising. Empty an occupied page before disabling or removing it.</p><div id="picks" class="picks"></div><p id="dateHint" class="help"></p></section>
-<section class="panel"><h2>3. Automatic placement only</h2><label class="row">Normal limit <input id="normalCap" type="number" min="1" max="260"> CC</label><p class="help">Default 260 CC. At most two pages below may use all 384 CC. This permission does not force a full page.</p><div id="fullPicks" class="picks"></div><label class="row">Mode <select id="autoMode"><option value="remaining">Place remaining ads</option><option value="rebuild">Rebuild all enabled pages</option></select></label><p class="help">Automatic mode: wider ads first; pairs 4+2, 5+3, 6+2, 7+1; equal-height 3+2+1; small ads fill supported gaps. These preferences do not restrict manual dragging.</p><button id="auto" class="primary">Automatically place ads</button><div id="autoSummary" class="auto-summary hide" aria-live="polite"></div></section>
+<section class="panel"><h2>Add new advertisements anytime</h2><textarea id="extraInput" aria-label="Additional advertisements" placeholder="Agency 5x15 Advertiser — one per line"></textarea><button id="appendExtra" class="primary">Add new ads (keep layout)</button><p class="help">Additions preserve existing positions. Delete item removes one advertisement entirely; Can Place only moves it back to inventory. Both support Undo.</p></section><section class="panel"><h2>2. Pages & publication</h2><div class="row"><label>Newspaper height <input id="pageHeightCm" type="number" min="20" max="64" step="1" value="48" aria-label="Newspaper height in centimetres"> cm</label><button id="applyHeight">Apply height</button></div><p class="help">Default 48 cm. Set any whole height from 20–64 cm for this publication; full-page ads may be up to that height +2 cm. Existing placements must still fit before the height can change.</p><div class="row"><label>Total pages <input id="pageCount" type="number" min="1" max="64"></label><button id="applyPages">Apply</button></div><p class="help">Select pages allowed to carry advertising. Empty an occupied page before disabling or removing it.</p><div id="picks" class="picks"></div><p id="dateHint" class="help"></p></section>
+<section class="panel"><h2>3. Automatic placement only</h2><label class="row">Normal limit <input id="normalCap" type="number" min="1" max="260"> CC</label><p class="help">Default 260 CC. At most two pages below may use all <span id="fullAllowanceHelp">384</span> CC. This permission does not force a full page.</p><div id="fullPicks" class="picks"></div><label class="row">Mode <select id="autoMode"><option value="remaining">Place remaining ads</option><option value="rebuild">Rebuild all enabled pages</option></select></label><p class="help">Automatic mode: wider ads first; pairs 4+2, 5+3, 6+2, 7+1; equal-height 3+2+1; small ads fill supported gaps. These preferences do not restrict manual dragging.</p><button id="auto" class="primary">Automatically place ads</button><div id="autoSummary" class="auto-summary hide" aria-live="polite"></div></section>
 <section class="panel jev-panel"><h2>Jev AI — server connection</h2><p class="help">Connection: Browser → this local server → TypeSafe. Direct browser API requests have been removed.</p>
 <label class="row"><input type="checkbox" id="jevEnabled"> Use Jev for automatic placement</label>
 <input id="jevKey" type="password" placeholder="Enter your replacement TypeSafe API key" autocomplete="off" spellcheck="false" aria-label="TypeSafe API key">
@@ -22,7 +22,7 @@
 <p class="help">Jev chooses among the best-coverage valid layouts. AI sends candidate ad details and preferences to TypeSafe and can incur usage charges. Geometry and CC caps remain enforced by code. Failures or confidence below 65% use the best local layout.</p>
 <div id="jevStatus" class="jev-status" role="status">Checking server…</div></section><div id="inventoryAnchor"><section class="panel" id="inventoryPanel"><div class="panel-head" id="inventoryHead"><h2>Ad inventory <span id="remainingBadge" class="badge">0</span></h2><div class="controls"><button id="float" title="Float or dock inventory">Float</button><button id="minimize" title="Minimize or expand" class="hide">−</button></div></div><p class="help">Ads ready to place. Drag ⋮⋮ onto a page, or select a page and Add. Drag a placed ad here to return it. Drag the floating title bar to move this panel; resize its corner.</p><div id="inventory" class="inventory"></div></section></div>
 <section class="panel"><div class="panel-head"><h2>Already placed <span id="placedBadge" class="badge">0</span></h2></div><p class="help">Grouped by page. Drag an ad on the newspaper to choose its column and vertical position. Move sends it to another page; Can Place or dragging it onto Ad Inventory returns it without deleting it.</p><div id="placed" class="placed-list"></div></section>
-<section class="panel"><details><summary>Manual vs automatic rules</summary><p>Manual: either a bigger or smaller ad may be above the other. There are no size-order, pairing, 260 CC or full-page-exception restrictions on manual placement. An exceptional 50 cm ad fills the full height of its own columns, and the free columns beside it may hold other ads (up to the 50 cm page height). Physical page bounds, no overlaps, whole-column/cm snapping, and no floating always apply.</p><p>Your grab point is preserved when moving an already placed ad. The preview follows both horizontal and vertical movement. Unsupported drops settle downward. Colliding ads are pushed upward when space permits; every resulting placement must have full bottom support. Red preview means that drop cannot be accepted.</p><p>No floating means the entire bottom edge is supported by the page bottom or ads beneath it. Moving/removing a supporting ad first tries to keep other ads where they are; if needed they settle vertically with their column positions and order preserved. If that cannot produce full support, the operation is refused, not silently reordered widest-first. Move upper ads first if necessary.</p><p>Automatic: defaults to 260 CC per normal page; at most two exception pages may use 384 CC (a 50 cm ad turns its page into an exceptional 50 cm page with a 400 CC cap, and other ads fill the columns left free beside it). It processes wider ads first, tries your listed pairs, and does not add a wider ad above narrower supporting ads. Two-ad pairs can differ in height; equal heights are preferred. The 3+2+1 triple requires equal heights. Several greedy strategies are compared; this is not an exhaustive optimal packing solver.</p><p>“Place remaining” preserves existing manual work and skips over-cap pages. “Rebuild” deliberately replaces the layout with automatic ordering, after confirmation. Undo can restore the previous arrangement.</p><p>The usable model is exactly 8 columns × 48 cm (32 × 48 cm). Margins/gutters are not subtracted. Print output is a reduced A3 planning preview, not press artwork. Work is saved in this browser; JSON backups are portable. Optional Jev uses the included local server. Offline planning makes no API requests. No external JavaScript libraries.</p></details></section>
+<section class="panel"><details><summary>Manual vs automatic rules</summary><p>Manual: either a bigger or smaller ad may be above the other. There are no size-order, pairing, 260 CC or full-page-exception restrictions on manual placement. An exceptional full-page ad fills the expanded height of its own columns, and the free columns beside it may hold other ads (up to that page height). Physical page bounds, no overlaps, whole-column/cm snapping, and no floating always apply.</p><p>Your grab point is preserved when moving an already placed ad. The preview follows both horizontal and vertical movement. Unsupported drops settle downward. Colliding ads are pushed upward when space permits; every resulting placement must have full bottom support. Red preview means that drop cannot be accepted.</p><p>No floating means the entire bottom edge is supported by the page bottom or ads beneath it. Moving/removing a supporting ad first tries to keep other ads where they are; if needed they settle vertically with their column positions and order preserved. If that cannot produce full support, the operation is refused, not silently reordered widest-first. Move upper ads first if necessary.</p><p>Automatic: defaults to 260 CC per normal page; at most two exception pages may use the page's full physical CC (a full-page ad expands its page and sets the matching CC cap, and other ads fill the columns left free beside it). It processes wider ads first, tries your listed pairs, and does not add a wider ad above narrower supporting ads. Two-ad pairs can differ in height; equal heights are preferred. The 3+2+1 triple requires equal heights. Several greedy strategies are compared; this is not an exhaustive optimal packing solver.</p><p>“Place remaining” preserves existing manual work and skips over-cap pages. “Rebuild” deliberately replaces the layout with automatic ordering, after confirmation. Undo can restore the previous arrangement.</p><p>The usable model is exactly 8 columns × the selected newspaper height (default 48 cm, 32 × 48 cm). Margins/gutters are not subtracted. Print output is a reduced A3 planning preview, not press artwork. Work is saved in this browser; JSON backups are portable. Optional Jev uses the included local server. Offline planning makes no API requests. No external JavaScript libraries.</p></details></section>
 </aside><main><div class="notice"><b>Manual freedom:</b> bigger or smaller ads can go above or below each other. Drag controls both directions. Every ad needs full bottom support. Collisions can push ads upward; affected ads then settle downward.</div><div id="stats" class="stats"></div><div class="toolbar"><div class="row"><button id="showInventory">Show inventory</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear">Unplace all</button></div><div class="row"><span class="muted">Page view</span><button id="zoomOut" aria-label="Zoom out pages" title="Zoom out pages">−</button><button id="zoomReset" aria-label="Reset page zoom" title="Reset to 100%">100%</button><button id="zoomIn" aria-label="Zoom in pages" title="Zoom in pages">+</button></div><div class="row"><button id="export">Save JSON</button><button id="import">Open JSON</button><button id="csv">Export CSV</button><button id="print">Print / PDF</button></div></div><input id="file" type="file" accept="application/json,.json" class="hide"><div id="pages" class="pages"></div><section class="panel results-panel" style="margin-top:18px"><h2>Page-by-page advertisement placement results</h2><p class="help">Actual page order, then largest advertisements first within each page (CC descending; ties keep input order). Continuous numbering; original spelling and size notation. Input (Pg n) tags are labels, not placement constraints.</p><div class="row"><label for="resultPage">Show</label><select id="resultPage"><option value="all">All pages</option></select><button id="copyResults">Copy results</button><button id="downloadResults">Download TXT</button></div><textarea readonly id="placementResults" class="result-text" aria-label="Advertisement placement results"></textarea><div id="pageResults"></div><p id="unplacedResults" class="help"></p></section><section class="panel report-panel" style="margin-top:18px"><h2>Publication report</h2><div id="report"></div><button id="copy">Copy report</button><div id="legend" class="legend"></div><p class="help">Placed advertisements only. CC = columns × height in cm.</p></section></main></div><footer>Offline planning + local-server Jev · Manual freedom with no floating · Automatic rules are separate</footer><div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -35,11 +35,29 @@ const localDate = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const stripListNumber = line => line.replace(/^\d+(?:\s*[.)]\s*|\s+)/, '');
+const DEFAULT_PAGE_H = 48;
+const MIN_PAGE_H = 20;
+const MAX_PAGE_H = 64;
+const FULL_PAGE_EXTRA_CM = 2;
+const basePageHeight = () => state.pageHeightCm ?? DEFAULT_PAGE_H;
+const fullPageHeight = () => basePageHeight() + FULL_PAGE_EXTRA_CM;
+const isFullPageAd = (a, baseH = basePageHeight()) => !!a && Number.isFinite(a.h) && a.h > baseH;
+// A page grows by FULL_PAGE_EXTRA_CM when it hosts an ad taller than its normal height.
+const pageHeightForAds = (ads, baseH = basePageHeight()) =>
+  ads.some(a => isFullPageAd(a, baseH)) ? baseH + FULL_PAGE_EXTRA_CM : baseH;
+const rulerTicks = h => {
+  const step = Math.ceil(h / 10);
+  const ticks = [];
+  for (let t = 0; t <= h; t += step) ticks.push(t);
+  if (ticks[ticks.length - 1] !== h) ticks.push(h);
+  return ticks.reverse();
+};
 
 let state = {
-  version: 3,
+  version: 4,
   ads: [],
   placements: [],
+  pageHeightCm: DEFAULT_PAGE_H,
   pageCount: 4,
   enabled: [1, 2, 3, 4],
   normalCap: 260,
@@ -69,10 +87,9 @@ const adBy = id => state.ads.find(a => a.id === id);
 const onPage = p => state.placements.filter(v => v.page === p);
 
 function pageHeight(p, includeAdId = null) {
-  const ps = onPage(p);
-  if (ps.some(v => adBy(v.id)?.h > 48)) return 50;
-  if (includeAdId && adBy(includeAdId)?.h > 48) return 50;
-  return 48;
+  const ads = onPage(p).map(v => adBy(v.id));
+  if (includeAdId) ads.push(adBy(includeAdId));
+  return pageHeightForAds(ads);
 }
 
 function pageMaxCC(p, includeAdId = null) {
@@ -80,8 +97,9 @@ function pageMaxCC(p, includeAdId = null) {
 }
 
 const capFor = p => {
-  if (pageHeight(p) > 48) return 400;
-  return state.fullPages.includes(p) ? 384 : state.normalCap;
+  const physical = basePageHeight() * 8;
+  if (pageHeight(p) > basePageHeight()) return fullPageHeight() * 8;
+  return state.fullPages.includes(p) ? physical : Math.min(state.normalCap, physical);
 };
 
 const color = a => `hsl(${[0, 38, 174, 205, 263, 327, 93, 15, 45][a.w]} 64% ${76 + (a.order % 5) * 3}%)`;
@@ -119,7 +137,7 @@ function commit(n) {
 }
 
 function pageGrid(ps, ads = state.ads, customH = null) {
-  const maxH = customH || (ps.some(p => ads.find(v => v.id === p.id)?.h > 48) ? 50 : 48);
+  const maxH = customH || pageHeightForAds(ps.map(p => ads.find(v => v.id === p.id)));
   const g = Array.from({ length: maxH }, () => Array(8).fill(null));
   for (const p of ps) {
     const a = ads.find(v => v.id === p.id);
@@ -140,17 +158,17 @@ function supported(a, p, g) {
   return p.y === 0 || Array.from({ length: a.w }, (_, i) => g[p.y - 1][p.x + i]).every(v => v !== null);
 }
 
-function geometryOK(ps) {
+function geometryOK(ps, baseH = basePageHeight()) {
   try {
-    const pageH = ps.some(p => adBy(p.id)?.h > 48) ? 50 : 48;
-    const g = pageGrid(ps, state.ads, pageH);
+    const pageHForSet = pageHeightForAds(ps.map(p => adBy(p.id)), baseH);
+    const g = pageGrid(ps, state.ads, pageHForSet);
     return ps.every(p => supported(adBy(p.id), p, g));
   } catch (e) {
     return false;
   }
 }
 
-function fits(a, x, y, g, maxH = 48) {
+function fits(a, x, y, g, maxH = basePageHeight()) {
   if (x < 0 || y < 0 || x + a.w > 8 || y + a.h > maxH) return false;
   for (let yy = y; yy < y + a.h; yy++) {
     for (let xx = x; xx < x + a.w; xx++) {
@@ -169,7 +187,7 @@ function skyline(ps) {
   return s;
 }
 
-function slots(a, s, maxH = 48) {
+function slots(a, s, maxH = basePageHeight()) {
   const out = [];
   for (let x = 0; x <= 8 - a.w; x++) {
     const y = s[x];
@@ -189,7 +207,7 @@ function widthOK(a, pos, ps) {
 
 // Manual settling preserves horizontal coordinates and original vertical order, never width-sorts.
 function settle(ps, maxH = null) {
-  const hLimit = maxH || (ps.some(p => adBy(p.id)?.h > 48) ? 50 : 48);
+  const hLimit = maxH || pageHeightForAds(ps.map(p => adBy(p.id)));
   const out = [];
   for (const p of [...ps].sort((a, b) => a.y - b.y || a.x - b.x)) {
     const a = adBy(p.id), s = skyline(out), y = s[p.x];
@@ -199,7 +217,7 @@ function settle(ps, maxH = null) {
   return geometryOK(out) ? out : null;
 }
 
-function candidatePositions(a, ps, x = null, wantY = null, maxH = 48, adsList = state.ads) {
+function candidatePositions(a, ps, x = null, wantY = null, maxH = basePageHeight(), adsList = state.ads) {
   const g = pageGrid(ps, adsList, maxH), positions = [];
   const xs = x === null ? Array.from({ length: 9 - a.w }, (_, i) => i) : [x];
   for (const xx of xs) {
@@ -212,7 +230,7 @@ function candidatePositions(a, ps, x = null, wantY = null, maxH = 48, adsList = 
 }
 
 function gravity(ps, maxH = null, adsList = state.ads) {
-  const hLimit = maxH || (ps.some(p => (adsList.find(x => x.id === p.id) || adBy(p.id))?.h > 48) ? 50 : 48);
+  const hLimit = maxH || pageHeightForAds(ps.map(p => adsList.find(x => x.id === p.id) || adBy(p.id)));
   const out = [];
   for (const p of [...ps].sort((a, b) => a.y - b.y || a.x - b.x)) {
     const a = adsList.find(x => x.id === p.id) || adBy(p.id), g = pageGrid(out, adsList, hLimit);
@@ -234,8 +252,8 @@ function manualProposal(id, page, x = null, wantY = null) {
   const base = source ? remaining.filter(p => p.page !== old.page).concat(source) : remaining;
   const target = base.filter(p => p.page === page);
 
-  // Exceptional 50 cm single-page advertisement logic:
-  if (a.h > 48) {
+  // Exceptional full-page advertisement logic:
+  if (isFullPageAd(a)) {
     // The exceptional ad fills the whole page height of its columns, so its strip
     // must be completely free. Other ads may share the page in the remaining columns.
     const xs = x === null
@@ -253,9 +271,9 @@ function manualProposal(id, page, x = null, wantY = null) {
     return null;
   }
 
-  // Normal ads may share a page that already hosts a 50 cm ad: they use the
-  // free columns beside it, up to the exceptional 50 cm page height.
-  const targetH = target.some(p => adBy(p.id)?.h > 48) ? 50 : 48;
+  // Normal ads may share a page that already hosts a full-page ad: they use the
+  // free columns beside it, up to that page's expanded height.
+  const targetH = pageHeightForAds(target.map(p => adBy(p.id)));
   x = x === null ? null : Math.max(0, Math.min(8 - a.w, Math.round(x)));
   wantY = wantY === null ? null : Math.max(0, Math.min(targetH - a.h, Math.round(wantY)));
   let final;
@@ -301,10 +319,10 @@ function placeManual(id, page, x = null, wantY = null) {
   }
   const r = manualProposal(id, page, x, wantY);
   if (!r) {
-    if (ad.h > 48) {
+    if (isFullPageAd(ad)) {
       toast(`The ${ad.h} cm advertisement needs ${ad.w} completely free columns at full page height. Move the ads in the way or choose another page.`);
-    } else if (onPage(page).some(p => adBy(p.id)?.h > 48)) {
-      toast('This page hosts a 50 cm advertisement. Only the free columns beside it can take more ads.');
+    } else if (onPage(page).some(p => isFullPageAd(adBy(p.id)))) {
+      toast(`This page hosts a ${fullPageHeight()} cm advertisement. Only the free columns beside it can take more ads.`);
     } else {
       toast('No supported arrangement fits. Original layout kept.');
     }
@@ -313,7 +331,7 @@ function placeManual(id, page, x = null, wantY = null) {
   const n = clone(state);
   n.placements = r.placements;
   commit(n);
-  toast(ad.h > 48 ? `${ad.h} cm advertisement placed. Page readjusted to 50 cm; free columns beside it accept more ads.` : 'Advertisement placed. Every ad remains fully supported.');
+  toast(isFullPageAd(ad) ? `${ad.h} cm advertisement placed. Page readjusted to ${fullPageHeight()} cm; free columns beside it accept more ads.` : 'Advertisement placed. Every ad remains fully supported.');
   return true;
 }
 
@@ -354,9 +372,9 @@ function parse(text) {
     const m = cleanLine.match(/^(.*?)\b(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)\b(.*)$/);
     if (!m) return errors.push(`Line ${i + 1}: use Agency 5x15 Advertiser.`);
     const w = Number(m[2]), h = Number(m[3]);
-    const validH = h >= 1 && h <= 50;
+    const validH = h >= 1 && h <= fullPageHeight();
     if (!Number.isInteger(w) || w < 1 || w > 8 || !Number.isInteger(h) || h < 1 || !validH) {
-      return errors.push(`Line ${i + 1}: use 1–8 whole columns and 1–48 whole cm (up to 50 cm height for single-page ads).`);
+      return errors.push(`Line ${i + 1}: use 1–8 whole columns and 1–${basePageHeight()} whole cm (up to ${fullPageHeight()} cm height for single-page ads).`);
     }
     if (!m[1].trim() || !m[4].trim()) {
       return errors.push(`Line ${i + 1}: include agency and advertiser.`);
@@ -407,7 +425,7 @@ function reportText() {
   return `${publication().weekday} ${state.placements.length} ad = ${state.placements.reduce((t, p) => t + area(adBy(p.id)), 0)} CC`;
 }
 
-// Automatic-only width priority, pairing, tag routing, 50 cm single-page handling, and CC limits.
+// Automatic-only width priority, pairing, tag routing, full-page handling, and CC limits.
 function autoPlan(base, selectedMode = null) {
   const modes = selectedMode ? [selectedMode] : [
     { order: 'tall', pair: 5, spread: false },
@@ -425,10 +443,10 @@ function autoPlan(base, selectedMode = null) {
     const compare = (a, b) => mode.order === 'short' ? a.h - b.h || a.order - b.order : mode.order === 'tall' ? b.h - a.h || a.order - b.order : a.order - b.order;
 
     function candidates(a) {
-      // 50 cm exceptional ad: fills the full page height of its columns, so its
-      // strip must be completely free. Empty pages are preferred; otherwise any
-      // page with enough free columns beside its ads qualifies.
-      if (a.h > 48) {
+      // Full-page exceptional ad: fills the expanded page height of its columns,
+      // so its strip must be completely free. Empty pages are preferred; otherwise
+      // any page with enough free columns beside its ads qualifies.
+      if (isFullPageAd(a)) {
         const pages = [...state.enabled].sort((p, q) => (byPage.get(p).length ? 1 : 0) - (byPage.get(q).length ? 1 : 0) || p - q);
         for (const page of pages) {
           if (state.placeAdsByPageTag && a.pageTag && a.pageTag !== page) continue;
@@ -449,7 +467,7 @@ function autoPlan(base, selectedMode = null) {
       }
 
       let bestCandidate = null;
-      const available = w => state.ads.filter(b => b.w === w && b.h <= 48 && !used.has(b.id) && b.id !== a.id).sort(compare).slice(0, 14);
+      const available = w => state.ads.filter(b => b.w === w && !isFullPageAd(b) && !used.has(b.id) && b.id !== a.id).sort(compare).slice(0, 14);
       const bundles = [[a]];
       const partner = { 7: 1, 6: 2, 5: 3, 4: 2 }[a.w];
       if (partner) {
@@ -474,13 +492,13 @@ function autoPlan(base, selectedMode = null) {
       for (const page of state.enabled) {
         if (state.placeAdsByPageTag && a.pageTag && a.pageTag !== page) continue;
         const existing = byPage.get(page);
-        // A page hosting a 50 cm ad is 50 cm tall; normal ads may use the free
+        // A page hosting a full-page ad is expanded; normal ads may use the free
         // columns beside it up to that full height.
-        const pageH = existing.some(p => adBy(p.id)?.h > 48) ? 50 : 48;
+        const pageH = pageHeightForAds(existing.map(p => adBy(p.id)));
         const s = skyline(existing), current = cc.get(page);
         // capFor reads committed placements only, so derive the cap from the
-        // working set: a page carrying a 50 cm ad gets the 400 CC exceptional cap.
-        const cap = pageH > 48 ? 400 : capFor(page);
+        // working set: an expanded page gets the full-page CC capacity.
+        const cap = pageH > basePageHeight() ? fullPageHeight() * 8 : capFor(page);
         if (current >= cap) continue;
         for (const bundle of bundles) {
           if (state.placeAdsByPageTag && bundle.some(b => b.pageTag && b.pageTag !== page)) continue;
@@ -527,8 +545,8 @@ function autoPlan(base, selectedMode = null) {
       if (c.bundle > 1) pairCount++;
     }
 
-    // 1. Place 50 cm exceptional single-page ads first (empty pages preferred)
-    for (const a of state.ads.filter(a => a.h > 48).sort((a, b) => b.w - a.w || a.order - b.order)) {
+    // 1. Place exceptional full-page ads first (empty pages preferred)
+    for (const a of state.ads.filter(a => isFullPageAd(a)).sort((a, b) => b.w - a.w || a.order - b.order)) {
       if (used.has(a.id)) continue;
       const c = candidates(a);
       if (c) apply(c);
@@ -537,7 +555,7 @@ function autoPlan(base, selectedMode = null) {
     // 2. If placeAdsByPageTag is enabled, place tagged normal ads first on their specified page
     if (state.placeAdsByPageTag) {
       for (let w = 8; w >= 1; w--) {
-        for (const a of state.ads.filter(a => a.h <= 48 && a.w === w && a.pageTag).sort(compare)) {
+        for (const a of state.ads.filter(a => !isFullPageAd(a) && a.w === w && a.pageTag).sort(compare)) {
           if (used.has(a.id)) continue;
           const c = candidates(a);
           if (c) apply(c);
@@ -680,9 +698,10 @@ async function runAuto() {
 }
 
 function validate(s) {
-  if (s?.version === 1) { s.version = 3; s.normalCap = 260; s.fullPages = []; }
-  if (s?.version === 2) s.version = 3;
-  if (!s || s.version !== 3 || !Array.isArray(s.ads) || s.ads.length > 500 || !Array.isArray(s.placements) || !Array.isArray(s.enabled) || !Array.isArray(s.fullPages) || !Number.isInteger(s.pageCount) || s.pageCount < 1 || s.pageCount > 64 || typeof s.input !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.today) || !Number.isInteger(s.normalCap) || s.normalCap < 1 || s.normalCap > 260) {
+  if (s?.version === 1) { s.version = 4; s.normalCap = 260; s.fullPages = []; }
+  if (s?.version === 2 || s?.version === 3) s.version = 4;
+  if (s && !Number.isFinite(s.pageHeightCm)) s.pageHeightCm = DEFAULT_PAGE_H;
+  if (!s || s.version !== 4 || !Array.isArray(s.ads) || s.ads.length > 500 || !Array.isArray(s.placements) || !Array.isArray(s.enabled) || !Array.isArray(s.fullPages) || !Number.isInteger(s.pageCount) || s.pageCount < 1 || s.pageCount > 64 || !Number.isInteger(s.pageHeightCm) || s.pageHeightCm < MIN_PAGE_H || s.pageHeightCm > MAX_PAGE_H || typeof s.input !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.today) || !Number.isInteger(s.normalCap) || s.normalCap < 1 || s.normalCap > 260) {
     throw Error('Invalid planner file structure.');
   }
   s.placeAdsByPageTag = Boolean(s.placeAdsByPageTag);
@@ -698,7 +717,7 @@ function validate(s) {
   }
   const ids = new Set();
   for (const a of s.ads) {
-    const validH = a.h >= 1 && a.h <= 50;
+    const validH = a.h >= 1 && a.h <= s.pageHeightCm + FULL_PAGE_EXTRA_CM;
     if (typeof a.id !== 'string' || !/^a\d+$/.test(a.id) || ids.has(a.id) || typeof a.agency !== 'string' || typeof a.client !== 'string' || !Number.isInteger(a.order) || !Number.isInteger(a.w) || a.w < 1 || a.w > 8 || !Number.isInteger(a.h) || a.h < 1 || !validH) {
       throw Error('Invalid advertisement.');
     }
@@ -714,10 +733,10 @@ function validate(s) {
   }
   for (const page of s.enabled) {
     const ps = s.placements.filter(p => p.page === page);
-    const pageH = ps.some(p => s.ads.find(a => a.id === p.id)?.h > 48) ? 50 : 48;
-    // A 50 cm page may host several ads: the exceptional ad fills the full height
-    // of its columns and companions share the remaining columns. Bounds, overlap
-    // and full bottom support are enforced below for every placement.
+    const pageH = pageHeightForAds(ps.map(p => s.ads.find(a => a.id === p.id)), s.pageHeightCm);
+    // An expanded page may host several ads: the exceptional ad fills the full
+    // height of its columns and companions share the remaining columns. Bounds,
+    // overlap and full bottom support are enforced below for every placement.
     const g = pageGrid(ps, s.ads, pageH);
     for (const p of ps) {
       if (!supported(s.ads.find(a => a.id === p.id), p, g)) throw Error('Floating advertisement.');
@@ -730,10 +749,15 @@ function render() {
   const used = state.placements.reduce((t, p) => t + area(adBy(p.id)), 0);
   const booked = state.ads.reduce((t, a) => t + area(a), 0);
   const unplaced = state.ads.filter(a => !state.placements.some(p => p.id === a.id));
+  const baseH = basePageHeight(), expandedH = fullPageHeight();
 
   $('input').value = state.input;
   $('pageCount').value = state.pageCount;
+  $('pageHeightCm').value = state.pageHeightCm;
   $('normalCap').value = state.normalCap;
+  $('headerSubtitle').textContent = `8 columns × ${baseH} cm (exceptional ${expandedH} cm for single-page ads) · 1 column = 4 cm · ${baseH * 8}–${expandedH * 8} CC per page`;
+  $('inputHeightHelp').textContent = `Whole columns 1–8 and whole centimetres 1–${baseH} (exceptional ${expandedH} cm height for single-page ads). Accepts x, X or × and numbered lists. Groups by column width without changing input order within each group.`;
+  $('fullAllowanceHelp').textContent = String(baseH * 8);
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
   $('remainingBadge').textContent = unplaced.length;
@@ -752,8 +776,8 @@ function render() {
 
   $('picks').innerHTML = Array.from({ length: state.pageCount }, (_, i) => `<label class="pick"><input type="checkbox" data-page="${i + 1}" ${state.enabled.includes(i + 1) ? 'checked' : ''}>Page ${i + 1}</label>`).join('');
   $('fullPicks').innerHTML = state.enabled.map(p => {
-    const is50 = pageHeight(p) > 48;
-    return `<label class="pick"><input type="checkbox" data-full="${p}" ${state.fullPages.includes(p) || is50 ? 'checked' : ''}>Page ${p}: ${is50 ? '400 CC (50 cm)' : '384 CC'}</label>`;
+    const expanded = pageHeight(p) > baseH;
+    return `<label class="pick"><input type="checkbox" data-full="${p}" ${state.fullPages.includes(p) || expanded ? 'checked' : ''}>Page ${p}: ${expanded ? `${expandedH * 8} CC (${expandedH} cm)` : `${baseH * 8} CC`}</label>`;
   }).join('') || '<span class="muted">No enabled pages.</span>';
 
   const pub = publication();
@@ -766,7 +790,7 @@ function render() {
     inventory += `<div class="group-title">${w} column${w > 1 ? 's' : ''} · ${ads.length} ad · ${ads.reduce((t, a) => t + area(a), 0)} CC</div>`;
     for (const a of ads) {
       const tagBadge = a.pageTag ? ` <span class="badge" title="Tagged for Page ${a.pageTag}">Pg ${a.pageTag}</span>` : '';
-      const isFullBleed = a.h > 48 ? ' <span class="badge" style="background:#fde8e8;color:#9b1c1c;">Full Page (50 cm)</span>' : '';
+      const isFullBleed = isFullPageAd(a) ? ` <span class="badge" style="background:#fde8e8;color:#9b1c1c;">Full Page (${expandedH} cm)</span>` : '';
       const targetPage = (state.placeAdsByPageTag && a.pageTag && state.enabled.includes(a.pageTag)) ? a.pageTag : state.enabled[0];
       inventory += `<div class="pool-item" style="border-color:${color(a)}"><span class="handle" data-drag="${a.id}" title="Drag advertisement">⋮⋮</span><div class="pool-body"><div class="pool-title">${esc(a.agency)} · ${a.w}×${a.h} · ${area(a)} CC${tagBadge}${isFullBleed}</div><div class="pool-client">${esc(a.client)}</div><div class="pool-actions"><select id="target-${a.id}" aria-label="Destination page">${state.enabled.map(p => `<option value="${p}" ${p === targetPage ? 'selected' : ''}>Page ${p}</option>`).join('')}</select><button data-add="${a.id}" ${state.enabled.length ? '' : 'disabled'}>Add</button><button data-delete="${a.id}" title="Delete this advertisement entirely">Delete item</button></div></div></div>`;
     }
@@ -777,9 +801,9 @@ function render() {
     const ps = onPage(page);
     if (!ps.length) return '';
     const pageH = pageHeight(page);
-    return `<div class="group-title">Page ${page} · ${ps.length} ad · ${ps.reduce((t, p) => t + area(adBy(p.id)), 0)} CC${pageH > 48 ? ' (50 cm exceptional page)' : ''}</div>` + ps.sort((a, b) => a.y - b.y || a.x - b.x).map(p => {
+    return `<div class="group-title">Page ${page} · ${ps.length} ad · ${ps.reduce((t, p) => t + area(adBy(p.id)), 0)} CC${pageH > baseH ? ` (${pageH} cm exceptional page)` : ''}</div>` + ps.sort((a, b) => a.y - b.y || a.x - b.x).map(p => {
       const a = adBy(p.id);
-      return `<div class="placed-item"><div class="pool-title">${esc(a.agency)} · ${a.w}×${a.h} · ${area(a)} CC${a.h > 48 ? ' (Full Page 50 cm)' : ''}</div><div class="pool-client">${esc(a.client)} · col ${p.x + 1}–${p.x + a.w} · bottom ${p.y} cm</div><div class="pool-actions"><select id="move-${a.id}" aria-label="Move to page">${state.enabled.map(q => `<option value="${q}" ${q === page ? 'selected' : ''}>Page ${q}</option>`).join('')}</select><button data-move="${a.id}">Move</button><button data-remove="${a.id}" aria-label="Return ${esc(a.agency)} to Ad Inventory" title="Return to Ad Inventory; ready to place again">Can Place</button><button data-delete="${a.id}">Delete item</button></div></div>`;
+      return `<div class="placed-item"><div class="pool-title">${esc(a.agency)} · ${a.w}×${a.h} · ${area(a)} CC${isFullPageAd(a) ? ` (Full Page ${expandedH} cm)` : ''}</div><div class="pool-client">${esc(a.client)} · col ${p.x + 1}–${p.x + a.w} · bottom ${p.y} cm</div><div class="pool-actions"><select id="move-${a.id}" aria-label="Move to page">${state.enabled.map(q => `<option value="${q}" ${q === page ? 'selected' : ''}>Page ${q}</option>`).join('')}</select><button data-move="${a.id}">Move</button><button data-remove="${a.id}" aria-label="Return ${esc(a.agency)} to Ad Inventory" title="Return to Ad Inventory; ready to place again">Can Place</button><button data-delete="${a.id}">Delete item</button></div></div>`;
     }).join('');
   }).join('') || '<div class="empty">No advertisements placed yet.</div>';
 
@@ -789,10 +813,10 @@ function render() {
     const cap = capFor(page);
     const pageH = pageHeight(page);
     const maxCC = pageMaxCC(page);
-    const is50 = pageH > 48;
-    const rulerTicks = is50 ? [50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0] : [48, 44, 40, 36, 32, 28, 24, 20, 16, 12, 8, 4, 0];
+    const expanded = pageH > baseH;
+    const ticks = rulerTicks(pageH);
 
-    return `<section class="page-card"><div class="page-header"><h2>Page ${page}</h2><div class="page-meta">${ps.length} ad · ${cc}/${maxCC} CC<br><span class="${cc > cap ? 'bad' : ''}">Auto cap ${cap} CC${is50 ? ' · Exceptional 50 cm page' : (state.fullPages.includes(page) ? ' · Full allowed' : '')}${cc > cap ? ' · Manual over-cap' : ''}</span></div></div><div class="print-only">${esc(pub.date)} · Reduced planning preview</div><div class="board-wrap"><div class="columns">${Array.from({ length: 8 }, (_, i) => `<span>${i + 1}</span>`).join('')}</div><div class="ruler">${rulerTicks.map(t => `<span style="top:${(pageH - t) / pageH * 100}%">${t}</span>`).join('')}</div><div class="board ${is50 && cc >= maxCC ? 'full-page-ad' : ''}" data-board="${page}" style="aspect-ratio:32/${pageH};background-size:12.5% 100%,100% calc(100% / ${pageH});" aria-label="Page ${page}, 8 columns by ${pageH} centimetres">${ps.map(p => {
+    return `<section class="page-card"><div class="page-header"><h2>Page ${page}</h2><div class="page-meta">${ps.length} ad · ${cc}/${maxCC} CC<br><span class="${cc > cap ? 'bad' : ''}">Auto cap ${cap} CC${expanded ? ` · Exceptional ${pageH} cm page` : (state.fullPages.includes(page) ? ' · Full allowed' : '')}${cc > cap ? ' · Manual over-cap' : ''}</span></div></div><div class="print-only">${esc(pub.date)} · Reduced planning preview</div><div class="board-wrap"><div class="columns">${Array.from({ length: 8 }, (_, i) => `<span>${i + 1}</span>`).join('')}</div><div class="ruler">${ticks.map(t => `<span style="top:${(pageH - t) / pageH * 100}%">${t}</span>`).join('')}</div><div class="board ${expanded && cc >= maxCC ? 'full-page-ad' : ''}" data-board="${page}" style="aspect-ratio:32/${pageH};background-size:12.5% 100%,100% calc(100% / ${pageH});" aria-label="Page ${page}, 8 columns by ${pageH} centimetres">${ps.map(p => {
       const a = adBy(p.id);
       return `<div class="ad ${a.w === 1 ? 'narrow' : ''}" data-drag="${a.id}" style="left:${p.x / 8 * 100}%;bottom:${p.y / pageH * 100}%;width:${a.w / 8 * 100}%;height:${a.h / pageH * 100}%;background:${color(a)}" title="${esc(a.agency + ' — ' + a.client + ' | ' + a.w + '×' + a.h + ' | bottom ' + p.y + ' cm')}"><div class="agency">${esc(a.agency)}</div><div>${a.w}×${a.h} · ${area(a)} CC</div><div class="client">${esc(a.client)}</div></div>`;
     }).join('')}</div></div><table><thead><tr><th>Agency / advertiser</th><th>Size / CC</th><th>Col / bottom</th><th></th></tr></thead><tbody>${ps.map(p => {
@@ -879,22 +903,22 @@ function placeTaggedAdsDirectly(targetAds = null) {
 
   // Place ads page-by-page
   for (const [page, pageAds] of pageMap.entries()) {
-    // Sort: 50 cm ads first (they need free full-height columns), then wider ads, then taller ads
+    // Sort: full-page ads first (they need free full-height columns), then wider ads, then taller ads
     pageAds.sort((a, b) => {
-      if (a.h > 48 && b.h <= 48) return -1;
-      if (b.h > 48 && a.h <= 48) return 1;
+      if (isFullPageAd(a) && !isFullPageAd(b)) return -1;
+      if (isFullPageAd(b) && !isFullPageAd(a)) return 1;
       return b.w - a.w || b.h - a.h || a.order - b.order;
     });
 
     for (const a of pageAds) {
       const onTarget = n.placements.filter(p => p.page === page);
       const onAd = p => n.ads.find(x => x.id === p.id);
-      const targetHas50 = onTarget.some(p => onAd(p)?.h > 48);
-      const targetH = targetHas50 ? 50 : 48;
+      const targetExpanded = onTarget.some(p => isFullPageAd(onAd(p)));
+      const targetH = pageHeightForAds(onTarget.map(onAd));
 
-      // Exceptional 50 cm ad: fills the whole page height of its columns, so its
-      // strip must be completely free; ads beside it may keep their columns.
-      if (a.h > 48) {
+      // Exceptional full-page ad: fills the whole page height of its columns, so
+      // its strip must be completely free; ads beside it may keep their columns.
+      if (isFullPageAd(a)) {
         const s = skyline(onTarget);
         for (let x = 0; x <= 8 - a.w; x++) {
           if (s.slice(x, x + a.w).some(v => v > 0)) continue;
@@ -906,10 +930,10 @@ function placeTaggedAdsDirectly(targetAds = null) {
         continue;
       }
 
-      // Normal ad: may share a page that hosts a 50 cm ad, using the free columns
-      // beside it up to the exceptional 50 cm page height.
+      // Normal ad: may share a page that hosts a full-page ad, using the free
+      // columns beside it up to the expanded page height.
       const currentCC = onTarget.reduce((t, p) => t + area(onAd(p)), 0);
-      if (currentCC + area(a) > (targetHas50 ? 400 : 384)) continue;
+      if (currentCC + area(a) > (targetExpanded ? fullPageHeight() * 8 : basePageHeight() * 8)) continue;
 
       const settled = gravity(onTarget, targetH, n.ads);
       const baseTarget = settled || [];
@@ -1066,6 +1090,36 @@ $('applyPages').onclick = () => {
   n.pageCount = count;
   commit(n);
 };
+
+$('applyHeight').onclick = () => {
+  const field = $('pageHeightCm');
+  const h = Number(field.value);
+  if (!Number.isInteger(h) || h < MIN_PAGE_H || h > MAX_PAGE_H) {
+    field.value = state.pageHeightCm;
+    return toast(`Newspaper height must be a whole number from ${MIN_PAGE_H} to ${MAX_PAGE_H} cm.`);
+  }
+  if (h === state.pageHeightCm) return;
+  const maxAd = h + FULL_PAGE_EXTRA_CM;
+  const tooTall = state.ads.filter(a => a.h > maxAd);
+  if (tooTall.length) {
+    field.value = state.pageHeightCm;
+    return toast(`${tooTall.length} advertisement${tooTall.length > 1 ? 's are' : ' is'} taller than the ${maxAd} cm full-page limit. Remove or reduce ${tooTall.length > 1 ? 'them' : 'it'} before changing the height.`);
+  }
+  for (const page of state.enabled) {
+    if (!geometryOK(onPage(page), h)) {
+      field.value = state.pageHeightCm;
+      return toast(`Page ${page} placements do not fit a ${h} cm page. Unplace or move its ads first.`);
+    }
+  }
+  const n = clone(state);
+  n.pageHeightCm = h;
+  commit(n);
+  toast(`Newspaper height set to ${h} cm. Full-page ads may be up to ${maxAd} cm.`);
+};
+
+$('pageHeightCm').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('applyHeight').onclick();
+});
 
 $('picks').onchange = e => {
   const p = Number(e.target.dataset.page);
@@ -1286,7 +1340,7 @@ function showDropPreview(e) {
     width: a.w / 8 * 100 + '%',
     height: a.h / targetH * 100 + '%'
   });
-  p.textContent = r ? (a.h > 48 ? 'Exceptional ' + a.w + '×' + a.h + ' cm' : `Col ${pos.x + 1} · bottom ${pos.y} cm`) : (a.h > 48 ? 'Needs free full-height columns' : 'No supported fit');
+  p.textContent = r ? (isFullPageAd(a) ? 'Exceptional ' + a.w + '×' + a.h + ' cm' : `Col ${pos.x + 1} · bottom ${pos.y} cm`) : (isFullPageAd(a) ? 'Needs free full-height columns' : 'No supported fit');
   b.appendChild(p);
 }
 
@@ -1625,6 +1679,9 @@ window.plannerTest = {
   autoPlan,
   pageHeight,
   pageMaxCC,
+  capFor,
+  basePageHeight,
+  fullPageHeight,
   getState: () => clone(state),
   setState: s => { state = validate(s); render(); },
   placementText,

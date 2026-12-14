@@ -554,6 +554,94 @@ const tagP2 = pt.getState().placements.filter(p => p.page === 2);
 assert(tagP2.length === 2 && pt.geometryOK(tagP2), "Tagged page 2 hosts the 5x50 and the 3x47 together");
 
 // ==========================================
+// Test Suite 9: Configurable newspaper height (45 / 47 / 51 cm)
+// ==========================================
+console.log("\nTest Suite 9: Configurable newspaper height");
+const makeHeightState = (heightCm, ads = [], placements = [], enabled = [1]) => ({
+  version: 3,
+  pageHeightCm: heightCm,
+  ads,
+  placements,
+  pageCount: 4,
+  enabled,
+  normalCap: 260,
+  fullPages: [],
+  today: '2026-11-03',
+  input: '',
+  placeAdsByPageTag: true
+});
+
+for (const h of [45, 47, 51]) {
+  pt.setState(makeHeightState(h));
+  assert(pt.getState().pageHeightCm === h, `${h} cm height is accepted and persisted`);
+  assert(pt.basePageHeight() === h && pt.fullPageHeight() === h + 2, `${h} cm base and ${h + 2} cm full-page helpers are correct`);
+  assert(pt.pageHeight(1) === h && pt.pageMaxCC(1) === h * 8, `Empty page uses ${h} cm and ${h * 8} CC`);
+
+  const normalParse = pt.parse(`Agency 5x${h} Client`);
+  const fullParse = pt.parse(`Agency 5x${h + 2} Client`);
+  const tooTallParse = pt.parse(`Agency 5x${h + 3} Client`);
+  assert(normalParse.ads.length === 1 && normalParse.errors.length === 0, `${h} cm ad parses at ${h} cm height`);
+  assert(fullParse.ads.length === 1 && fullParse.errors.length === 0, `${h + 2} cm full-page ad parses at ${h} cm height`);
+  assert(tooTallParse.errors.length > 0, `${h + 3} cm ad is rejected at ${h} cm height`);
+
+  const heightInput = `Big 5x${h + 2} Special (Pg 1)\nSide 3x10 Local Bank`;
+  const heightAds = pt.parse(heightInput).ads;
+  pt.setState(makeHeightState(h, heightAds));
+  const heightPlan = pt.autoPlan([]);
+  assert(heightPlan.count === 2, `Automatic placement handles a ${h + 2} cm full-page ad at ${h} cm height`);
+  pt.setState(makeHeightState(h, heightAds, heightPlan.ps));
+  assert(pt.pageHeight(1) === h + 2 && pt.pageMaxCC(1) === (h + 2) * 8, `Full-page ad expands page to ${h + 2} cm and ${(h + 2) * 8} CC`);
+  assert(pt.geometryOK(heightPlan.ps), `Shared ${h + 2} cm page keeps full bottom support`);
+  assert(pt.capFor(1) === (h + 2) * 8, `Expanded page uses the ${(h + 2) * 8} CC automatic cap`);
+
+  pt.setState(makeHeightState(h, [], [], [1, 2, 3, 4]));
+  const withCap = pt.getState();
+  withCap.fullPages = [1];
+  pt.setState(withCap);
+  assert(pt.capFor(1) === h * 8, `Full-cap page uses the configured ${h * 8} CC capacity`);
+}
+
+// UI: height input applies valid values, rejects invalid ones, and protects existing ads.
+pt.setState(makeHeightState(48));
+mockElements.pageHeightCm.value = '45';
+mockElements.applyHeight.onclick();
+assert(pt.getState().pageHeightCm === 45, "Apply-height input changes the height from 48 to 45 cm");
+mockElements.pageHeightCm.value = 'abc';
+mockElements.applyHeight.onclick();
+assert(pt.getState().pageHeightCm === 45 && mockElements.pageHeightCm.value === 45, "Non-numeric height is rejected and the field resets");
+mockElements.pageHeightCm.value = '99';
+mockElements.applyHeight.onclick();
+assert(pt.getState().pageHeightCm === 45, "Out-of-range height is rejected");
+mockElements.pageHeightCm.value = '51';
+mockElements.applyHeight.onclick();
+assert(pt.getState().pageHeightCm === 51, "Apply-height input accepts 51 cm");
+
+const tooTallAd = { id: 'a0', agency: 'Tall', client: 'Ad', w: 1, h: 50, order: 0, sourceText: 'Tall 1x50 Ad' };
+pt.setState(makeHeightState(48, [tooTallAd]));
+mockElements.pageHeightCm.value = '45';
+mockElements.applyHeight.onclick();
+assert(pt.getState().pageHeightCm === 48, "Height change is refused while a 50 cm ad cannot fit 45 cm");
+
+const base40 = { id: 'a0', agency: 'Base', client: 'Ad', w: 8, h: 40, order: 0, sourceText: 'Base 8x40 Ad' };
+const top8 = { id: 'a1', agency: 'Top', client: 'Ad', w: 8, h: 8, order: 1, sourceText: 'Top 8x8 Ad' };
+pt.setState(makeHeightState(48, [base40, top8], [{ id: 'a0', page: 1, x: 0, y: 0 }, { id: 'a1', page: 1, x: 0, y: 40 }]));
+mockElements.pageHeightCm.value = '45';
+mockElements.applyHeight.onclick();
+assert(pt.getState().pageHeightCm === 48, "Height change is refused when placed ads would fall outside the new page");
+
+const safeAd = { id: 'a0', agency: 'Safe', client: 'Ad', w: 1, h: 10, order: 0, sourceText: 'Safe 1x10 Ad' };
+pt.setState(makeHeightState(48, [safeAd], [{ id: 'a0', page: 1, x: 0, y: 0 }]));
+mockElements.pageHeightCm.value = '45';
+mockElements.applyHeight.onclick();
+assert(pt.getState().pageHeightCm === 45 && pt.getState().placements.length === 1, "Height change preserves a layout that still fits");
+
+// Saved backups from the previous schema still open at the 48 cm default.
+const legacyBackup = makeHeightState(48, [safeAd]);
+delete legacyBackup.pageHeightCm;
+pt.setState(legacyBackup);
+assert(pt.getState().pageHeightCm === 48, "Old version-3 backups load with the 48 cm default");
+
+// ==========================================
 // Summary
 // ==========================================
 console.log(`\nVerification Suite Complete: ${passed} passed, ${failed} failed.\n`);

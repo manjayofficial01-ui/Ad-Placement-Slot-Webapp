@@ -92,14 +92,20 @@ PRESERVED FEATURES
   enabled, newly added or existing tagged ads are immediately placed onto their
   specified pages with full bottom support and capacity checking. When disabled,
   tags remain descriptive labels.
-- Exceptional 50 cm single-page advertisements (any column width 1-8 x 50 cm)
-  are supported. When booked, a 50 cm ad automatically readjusts the target page
-  to a 50 cm board height (400 CC physical capacity). The exceptional ad fills
-  the full height of its own columns, and the free columns beside it accept
-  other advertisements (manually, automatically, or via page tags) up to the
-  50 cm page height with full bottom support. Multiple normal advertisements
-  can NEVER stack past a page's height; normal pages remain strictly capped
-  at 48 cm height (384 CC).
+- Newspaper height is configurable in "2. Pages & publication". The default is
+  48 cm; enter any whole height from 20 to 64 cm and click Apply height. The
+  board, ruler, CC capacities, ad-size limits, labels and results all follow the
+  selected height. A height change is refused when an existing ad or placement
+  would no longer fit; move/unplace it first, or use Undo.
+- Exceptional full-page advertisements (any column width 1-8 x [height +2] cm)
+  are supported. At the default 48 cm height this is the original 50 cm ad:
+  it readjusts the target page to 50 cm (400 CC physical capacity). At 45 cm
+  the full-page ad is 47 cm (376 CC), at 47 cm it is 49 cm (392 CC), and at
+  51 cm it is 53 cm (424 CC). The exceptional ad fills the full height of its
+  own columns, and the free columns beside it accept other advertisements
+  (manually, automatically, or via page tags) up to that page height with full
+  bottom support. Multiple normal advertisements can NEVER stack past a page's
+  height; normal pages remain strictly capped at the selected height.
 
 JEV BEHAVIOR AND LIMITS
 Local code generates multiple valid greedy layouts. Jev chooses between distinct
