@@ -4,7 +4,7 @@ A browser-based planner for newspaper advertisement placement. It supports free 
 
 ## Project details
 
-- **Author / Vibe Coder:** Manjay Dangol
+- **Author / Vibe Coder:** Manjay Dongol
 - **Country:** Nepal
 - **Link:** https://github.com/manjayofficial01-ui/Ad-Placement-Slot-Webapp
 
