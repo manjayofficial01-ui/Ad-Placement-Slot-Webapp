@@ -46,4 +46,4 @@ It covers the default 48 cm behavior, exceptional full-page ads, manual/auto/tag
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MITNC-1.0 License. See [LICENSE](LICENSE).
